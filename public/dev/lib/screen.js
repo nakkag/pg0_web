@@ -1459,7 +1459,9 @@ function _screenPlaySound(frequency, start, end, volume, callback, group) {
 	ScriptExec.lib['$oscillators'].push(oscillator);
 }
 // Notes of one playMusic() or bgm() that are played (the same as the Windows version); the rest is not.
-const _SCREEN_NOTES_MAX = 10000;
+// A library is loaded again by every run, so its names are declared with var:
+// a second const or let of the same name stops the whole file from loading.
+var _SCREEN_NOTES_MAX = 10000;
 function _screenPlayMusic(array, callback, group) {
 	let start = 0;
 	let baseVolume = 1.0;
