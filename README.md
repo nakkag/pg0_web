@@ -18,6 +18,8 @@
 
 `server_settings.js` (server) and `agent_settings.js` (AI agent API) are samples. Copy them to `server_settings.local.js` / `agent_settings.local.js` and edit those; the server reads the `.local.js` file when it exists and falls back to the sample when it does not. The local file is used on its own, so keep every entry in it. Both `.local.js` files are ignored by git, so the settings are kept when the sources are replaced.
 
+The server listens on `httpsPort` and `httpPort` at every address of the machine. Behind a web server on the same machine (nginx), set `exports.host = '127.0.0.1'` so that only that web server reaches it, and `exports.httpsPort = 0` to listen on http only (`key` and `cert` are then not read). A local file without `host` listens on every address.
+
 ## AI agent API
 
 The server also exposes an HTTP API (`agent_api.js`, mounted from `server.js`) that lets AI agents write, syntax-check, run and store PG0 / PG0.5 programs. Programs run in an isolated worker thread with time, step and memory limits, using the same interpreter as the web editor.
@@ -62,6 +64,8 @@ Programs that import `lib/net.pg0` (in the web editor and the Windows version) c
 ## 設定
 
 `server_settings.js`（サーバ）と `agent_settings.js`（AIエージェント用API）はサンプルです。それぞれ `server_settings.local.js` / `agent_settings.local.js` にコピーして編集してください。`.local.js` があればそちらを、無ければサンプルを読み込みます。`.local.js` だけを読むので、項目はすべて残したまま値を変更してください。`.local.js` は git の管理対象外なので、ソースを置き換えても設定は残ります。
+
+サーバは `httpsPort` と `httpPort` を、マシンのすべてのアドレスで待ち受けます。同じマシンの Web サーバ（nginx）の後ろで動かすときは、`exports.host = '127.0.0.1'` にするとその Web サーバからしか届かなくなり、`exports.httpsPort = 0` にすると http だけを待ち受けます（`key` と `cert` は読みません）。`.local.js` に `host` が無ければ、すべてのアドレスで待ち受けます。
 
 ## AIエージェント用API
 
