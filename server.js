@@ -192,10 +192,11 @@ async function listScripts(q, conds) {
 
 const express = require('express');
 const app = express();
-const server = https.createServer({
+// https only when a port is set for it
+const server = settings.httpsPort ? https.createServer({
 	key:  fs.readFileSync(settings.key),
 	cert: fs.readFileSync(settings.cert)
-}, app);
+}, app) : null;
 
 app.disable('x-powered-by');
 app.use(log4js.connectLogger(logger));
@@ -552,8 +553,12 @@ async function diffHistory(cid) {
 	return ret;
 }
 
-server.listen(settings.httpsPort, () => logger.info(`https Listening on port ${settings.httpsPort}...`));
-const httpServer = app.listen(settings.httpPort, () => logger.info(`http Listening on port ${settings.httpPort}...`));
+// Every address of the machine when no host is set
+const host = settings.host || undefined;
+if (server) {
+	server.listen(settings.httpsPort, host, () => logger.info(`https Listening on ${host || '*'}:${settings.httpsPort}...`));
+}
+const httpServer = app.listen(settings.httpPort, host, () => logger.info(`http Listening on ${host || '*'}:${settings.httpPort}...`));
 
 // lib/net.pg0: rooms where copies of one stored script pass values (WebSocket /api/net), see net_server.js
-require('./net_server.js')([server, httpServer], {getDB: getDB, logger: logger, settings: settings.net, allowOrigins: allowOrigins});
+require('./net_server.js')([server, httpServer].filter(Boolean), {getDB: getDB, logger: logger, settings: settings.net, allowOrigins: allowOrigins});

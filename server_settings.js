@@ -6,6 +6,10 @@ exports.dbOption = 'mongodb://user:pass@127.0.0.1:27017/pg0';
 exports.key = 'privkey.pem';
 exports.cert = 'cert.pem';
 
+// Address the server listens on: '' for every address of the machine,
+// '127.0.0.1' when only a web server on this machine (nginx) connects to it.
+exports.host = '';
+// 0: no https listener, and key and cert are not read.
 exports.httpsPort = 443;
 exports.httpPort = 80;
 // Origins (scheme://host[:port]) allowed to call the API from another site.
