@@ -48,7 +48,10 @@ startScreen(width, height, option)
 		width - Screen width (number)
 		height - Screen height (number)
 		option - Specify options as an associative array.
-					{"color": Hexadecimal color code (string), "fit": Flag whether to adapt to screen size(number)}
+					{"color": Hexadecimal color code (string), "fit": Flag whether to adapt to screen size(number),
+					 "controls": Flag whether to show the sound and minimize buttons(number)}
+					"controls" is 1 to show them (default) or 0 to hide them. While they are hidden, a run from the
+					editor shows the close button only, an app shows no button, and sound is on whatever the setting is.
 	* Return Value
 		0
 

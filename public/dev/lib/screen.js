@@ -394,15 +394,7 @@ ScriptExec.lib['startscreen'] = async function(ei, param, ret) {
 					back.setAttribute('icon-top', top + 'px');
 				}
 			} else {
-				iconic.innerHTML = '<img src=\"' + _screenImageDir + 'sc_icon.svg\">';
-				back.classList.remove('icon');
-				back.style.left = '0';
-				back.style.right = 'unset';
-				back.style.top = '0';
-				back.style.bottom = 'unset';
-				back.style.width = '100%';
-				back.style.height = '100%';
-				back.style.outline = 'unset';
+				_screenRestore();
 			}
 			_screenResize();
 		}, false);
@@ -440,6 +432,7 @@ ScriptExec.lib['startscreen'] = async function(ei, param, ret) {
 	ScriptExec.lib['$offscreen'].setAttribute('width', `${w}px`);
 	ScriptExec.lib['$offscreen'].setAttribute('height', `${h}px`);
 	screen.setAttribute('fit', 1);
+	ScriptExec.lib['$controls'] = true;
 	if (param.length >= 3 && param[2].v.type === TYPE_ARRAY) {
 		const color = _screenGetArrayValue(param[2].v.array, 'color');
 		if (color && color.v.type === TYPE_STRING) {
@@ -451,7 +444,13 @@ ScriptExec.lib['startscreen'] = async function(ei, param, ret) {
 		if (fit && (fit.v.type === TYPE_INTEGER || fit.v.type === TYPE_FLOAT)) {
 			screen.setAttribute('fit', fit.v.num !== 0 ? 1 : 0);
 		}
+		// 0 hides the control buttons
+		const controls = _screenGetArrayValue(param[2].v.array, 'controls');
+		if (controls && (controls.v.type === TYPE_INTEGER || controls.v.type === TYPE_FLOAT)) {
+			ScriptExec.lib['$controls'] = (controls.v.num !== 0);
+		}
 	}
+	_screenShowControls();
 	if (!ScriptExec.lib['$show']) {
 		window.addEventListener('resize', _screenResizeDelay, false);
 		window.addEventListener('orientationchange', _screenResizeDelay, false);
@@ -1352,7 +1351,7 @@ ScriptExec.lib['playsound'] = async function(ei, param, ret) {
 	if (param.length < 3) {
 		return -2;
 	}
-	if (ScriptExec.lib['$op'] && ScriptExec.lib['$op'].mute) {
+	if (_screenMuted()) {
 		return 0;
 	}
 	let frequency = param[0].v.num;
@@ -1373,7 +1372,7 @@ ScriptExec.lib['playmusic'] = async function(ei, param, ret) {
 	if (param.length < 1 || param[0].v.type !== TYPE_ARRAY) {
 		return -2;
 	}
-	if (ScriptExec.lib['$op'] && ScriptExec.lib['$op'].mute) {
+	if (_screenMuted()) {
 		return 0;
 	}
 	let repeat = 0;
@@ -1402,7 +1401,7 @@ ScriptExec.lib['bgm'] = async function(ei, param, ret) {
 	if (param.length === 0 || param[0].v.type !== TYPE_ARRAY || param[0].v.array.length === 0) {
 		return 0;
 	}
-	if (ScriptExec.lib['$op'] && ScriptExec.lib['$op'].mute) {
+	if (_screenMuted()) {
 		return 0;
 	}
 	let repeat = 1;
@@ -1577,6 +1576,40 @@ function _screenKeyClear(e) {
 // program ends).
 function _screenAppMode() {
 	return typeof pg0_app !== 'undefined' && !!pg0_app;
+}
+
+// Shows the screen over the whole page again after it was minimized
+function _screenRestore() {
+	const back = document.getElementById('lib-screen-back');
+	document.getElementById('lib-screen-iconic').innerHTML = '<img src=\"' + _screenImageDir + 'sc_icon.svg\">';
+	back.classList.remove('icon');
+	back.style.left = '0';
+	back.style.right = 'unset';
+	back.style.top = '0';
+	back.style.bottom = 'unset';
+	back.style.width = '100%';
+	back.style.height = '100%';
+	back.style.outline = 'unset';
+}
+
+// With the "controls" option of startScreen() set to 0 the screen has no sound
+// and minimize buttons, only the close button of the editor.
+function _screenShowControls() {
+	const show = ScriptExec.lib['$controls'];
+	['lib-screen-sound', 'lib-screen-iconic'].forEach(function(id) {
+		const button = document.getElementById(id);
+		if (button) {
+			button.style.display = show ? 'block' : 'none';
+		}
+	});
+	if (!show && document.getElementById('lib-screen-back').classList.contains('icon')) {
+		_screenRestore();
+	}
+}
+
+// The mute setting is used only while its button is shown
+function _screenMuted() {
+	return !!(ScriptExec.lib['$controls'] && ScriptExec.lib['$op'] && ScriptExec.lib['$op'].mute);
 }
 
 function _screenResizeDelay() {
