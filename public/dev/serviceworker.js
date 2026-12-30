@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'pg0-v468';
+const CACHE_VERSION = 'pg0-v469';
 
 const resources = [
 	'./',
